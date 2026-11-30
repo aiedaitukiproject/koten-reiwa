@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>古典文学、令和にしたら笑。動画メーカー</title>
+<style>
+:root{--bg:#f6f2ea;--card:#fff;--ink:#2a2430;--sub:#6d6474;--accent:#5b3f78;--line:#e3dcd0;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;-webkit-text-size-adjust:100%}
+header{background:var(--accent);color:#fff;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top))}
+header h1{margin:0;font-size:20px}
+header small{opacity:.8;font-weight:400;margin-left:8px;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.layout{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.layout{grid-template-columns:1fr 380px}.side{position:sticky;top:8px;align-self:start}}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+summary{padding:14px 16px;font-weight:700;cursor:pointer;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--accent)}
+details[open] summary::before{content:"▾ "}
+.body{padding:0 16px 16px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input[type=number],textarea,select{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+#script{min-height:220px}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+button,.btn{font-size:15px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:700;cursor:pointer;font-family:inherit;display:inline-block;text-decoration:none;margin:4px 4px 4px 0}
+button.primary,.btn.primary{background:var(--accent);color:#fff}
+button.small{font-size:13px;padding:6px 9px;margin:2px}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.hint{font-size:13px;color:var(--sub);line-height:1.6}
+.hint code{background:#f1ece3;padding:1px 5px;border-radius:5px}
+.msg{border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;background:#fcfbf8}
+.msg.pause{background:#f1eef6}
+.msg .top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.msg .top select,.msg .top input{width:auto;padding:6px;font-size:14px}
+.msg .top input[type=number]{width:76px}
+.msg textarea{min-height:44px;margin-top:6px;font-size:15px;padding:8px}
+.num{font-size:12px;color:var(--sub);min-width:22px}
+.char{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.char .row>*{flex:0 0 auto}
+.char input[type=text]{width:160px}
+.chip{display:inline-block;width:48px;height:48px;border-radius:50%;background:#ccc;background-size:cover;background-position:center;vertical-align:middle;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+#preview{width:100%;max-width:360px;aspect-ratio:9/16;display:block;margin:0 auto;border-radius:14px;background:#000;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+#seek{width:100%}
+.status{font-size:14px;color:var(--sub);margin:6px 0;min-height:1.4em;white-space:pre-wrap}
+progress{width:100%;height:14px}
+#result video{width:100%;max-width:360px;display:block;margin:8px auto;border-radius:12px;background:#000}
+#envOut{font-size:13px;white-space:pre-wrap;background:#f7f4ee;border-radius:10px;padding:10px;line-height:1.6}
+.ok{color:#1a7f37}.ng{color:#b42318}
+.check{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:15px}
+.check input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header><h1>古典文学、令和にしたら笑。<small>動画メーカー v0.1（技術検証版）</small></h1></header>
+<main>
+<div class="layout">
+<div class="mainCol">
+
+<details open id="d-script"><summary>① 台本</summary><div class="body">
+  <div class="grid2">
+    <div><label>動画タイトル</label><input type="text" id="title" placeholder="好きぴに逃げられたので人間やめた。"></div>
+    <div><label>シリーズ名（タイトル画面の上に小さく表示）</label><input type="text" id="series"></div>
+  </div>
+  <label>トーク画面の上に出す名前（空欄なら左側の人物名）</label><input type="text" id="room">
+  <label>台本を貼り付け</label>
+  <textarea id="script" placeholder="清姫：ねえ、帰りにまた寄ってくれるよね？&#10;安珍：あー……うん&#10;※ 数日後&#10;清姫：今どこ？ [SE03]&#10;[間 2]"></textarea>
+  <div class="row">
+    <button class="primary" id="btnParse">台本を読み込む</button>
+    <button id="btnSample">サンプル台本を入れる</button>
+  </div>
+  <p class="hint">
+    書き方：<code>名前：セリフ</code>（「：」は全角・半角どちらでも可。<code>名前「セリフ」</code>も可）<br>
+    ナレーション（場面の説明。画面の真ん中に小さく出ます）：行頭に <code>※</code>　／　無音の間：<code>[間 2]</code>（2秒）<br>
+    効果音：セリフの後ろに <code>[SE03]</code>　鳴らさない：<code>[なし]</code>　表示時間を指定：<code>{3}</code>（3秒）<br>
+    名前のない行は直前のセリフの続き（改行）になります。JSON形式の台本もそのまま貼り付けできます。
+  </p>
+  <h3 style="font-size:16px;margin:16px 0 4px">セリフ一覧（ここで修正・並べ替えできます）</h3>
+  <div id="msgList"></div>
+  <div class="row">
+    <button id="btnAddMsg">＋ セリフを追加</button>
+    <button id="btnAddPause">＋ 間を追加</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="btnSaveJson">台本を保存（ファイル）</button>
+    <label class="btn" style="margin:4px 0">台本ファイルを開く<input type="file" id="fileJson" accept=".json,application/json,text/plain" hidden></label>
+  </div>
+</div></details>
+
+<details id="d-chars"><summary>② 登場人物</summary><div class="body">
+  <p class="hint">台本を読み込むと自動で並びます。最初に登場した人物が右側（主人公側）になります。</p>
+  <div id="charList"></div>
+  <button id="btnAddChar">＋ 登場人物を追加</button>
+  <p class="hint">台本にまだ出てこない人物（住職・ナレーターなど）も、先に追加して色やアイコンを決めておけます。</p>
+</div></details>
+
+<details id="d-timing"><summary>③ 表示時間・効果音</summary><div class="body">
+  <div class="grid2">
+    <div><label>1文字あたりの秒数</label><input type="number" id="perChar" step="0.01" min="0"></div>
+    <div><label>基本の秒数</label><input type="number" id="baseDur" step="0.1" min="0"></div>
+    <div><label>最短（秒）</label><input type="number" id="minDur" step="0.1" min="0.3"></div>
+    <div><label>最長（秒）</label><input type="number" id="maxDur" step="0.1" min="0.5"></div>
+  </div>
+  <p class="hint">表示時間＝基本の秒数＋文字数×1文字あたりの秒数（最短〜最長の範囲に収めます）。セリフごとに手動で変えることもできます。</p>
+  <div class="check"><input type="checkbox" id="seOn"><span>効果音を使う</span></div>
+  <label>効果音の音量</label><input type="range" id="seVol" min="0" max="1.5" step="0.05" style="width:100%">
+  <div class="grid2">
+    <div><label>左の人物のセリフ（受信）</label><select id="seLeft"></select></div>
+    <div><label>右の人物のセリフ（返信）</label><select id="seRight"></select></div>
+  </div>
+  <p class="hint">最初から入っている音はこのアプリが自分で合成した「仮の音」です。商用利用できる効果音ファイル（mp3・wav・m4a）を各IDに読み込むと差し替わります。読み込んだ音はこの端末の中だけに保存されます。</p>
+  <table id="seTable"></table>
+</div></details>
+
+<details id="d-origin"><summary>④ 原作紹介（エンディング）</summary><div class="body">
+  <div class="check"><input type="checkbox" id="showEnding"><span>エンディングに原作紹介を出す</span></div>
+  <div class="grid2">
+    <div><label>作品名</label><input type="text" id="o_work"></div>
+    <div><label>章・段・帖</label><input type="text" id="o_part"></div>
+    <div><label>作者</label><input type="text" id="o_author"></div>
+    <div><label>成立時代</label><input type="text" id="o_era"></div>
+    <div><label>ジャンル</label><input type="text" id="o_genre"></div>
+    <div><label>エンディングの秒数</label><input type="number" id="endDur" step="0.5" min="1"></div>
+  </div>
+  <label>原作のあらすじ</label><textarea id="o_synopsis"></textarea>
+  <label>出典・参考資料</label><input type="text" id="o_source">
+  <div class="check"><input type="checkbox" id="o_discOn"><span>脚色した旨を表示する</span></div>
+  <input type="text" id="o_disc">
+  <label>エンディングの効果音</label><select id="endSE"></select>
+</div></details>
+
+<details id="d-design"><summary>⑤ デザイン</summary><div class="body">
+  <div class="grid2">
+    <div><label>トーク画面の背景色</label><input type="color" id="bgColor"></div>
+    <div><label>上部バーの色 / 文字色</label><div class="row"><input type="color" id="headerColor"><input type="color" id="headerText"></div></div>
+    <div><label>文字サイズ（セリフ）</label><input type="number" id="fontSize" min="28" max="80"></div>
+    <div><label>吹き出しの形</label><select id="shape"><option value="round">角丸</option><option value="square">四角</option><option value="pill">まる</option></select></div>
+    <div><label>下の余白（SNSの文字と重ならないように）</label><input type="number" id="bottomMargin" min="0" max="900" step="10"></div>
+    <div><label>ナレーション（真ん中の文字）の色</label><input type="color" id="noteColor"></div>
+  </div>
+  <label>背景画像</label>
+  <div class="row"><label class="btn" style="margin:0">画像を選ぶ<input type="file" id="bgFile" accept="image/*" hidden></label><button id="bgClear">画像を外す</button><span id="bgName" class="hint"></span></div>
+  <div class="check"><input type="checkbox" id="showNames"><span>左側の人物の名前を表示</span></div>
+  <div class="check"><input type="checkbox" id="group"><span>同じ人が続けて話すときはアイコン・名前を省略</span></div>
+  <h3 style="font-size:16px;margin:16px 0 4px">タイトル画面</h3>
+  <div class="check"><input type="checkbox" id="showTitle"><span>タイトル画面を出す</span></div>
+  <div class="grid2">
+    <div><label>秒数</label><input type="number" id="titleDur" step="0.5" min="0.5"></div>
+    <div><label>効果音</label><select id="titleSE"></select></div>
+    <div><label>背景の暗さ</label><input type="range" id="titleDim" min="0" max="0.9" step="0.05" style="width:100%"></div>
+    <div><label>文字色</label><input type="color" id="titleColor"></div>
+  </div>
+  <div class="grid2">
+    <div><label>タイトル・エンディングの背景色</label><input type="color" id="titleBg"></div>
+    <div><label>&nbsp;</label><div class="check" style="margin:4px 0"><input type="checkbox" id="titleUseImg"><span>背景画像も使う</span></div></div>
+  </div>
+  <label>原作名の下に出す注意書き（空欄なら出しません）</label>
+  <input type="text" id="titleNote" placeholder="※原作に基づいたオリジナル解釈をしています。">
+</div></details>
+
+<details id="d-env"><summary>環境チェック（第1段階の確認用）</summary><div class="body">
+  <button class="primary" id="btnEnv">この端末で使える機能を調べる</button>
+  <div id="envOut">まだ調べていません。</div>
+</div></details>
+
+</div>
+<div class="side">
+<details open id="d-out"><summary>⑥ プレビュー・動画出力</summary><div class="body">
+  <canvas id="preview" width="1080" height="1920"></canvas>
+  <input type="range" id="seek" min="0" max="1" step="0.001" value="0">
+  <div class="row" style="justify-content:center">
+    <button class="primary" id="btnPlay">▶ 再生</button>
+    <button id="btnStop">■ 停止</button>
+  </div>
+  <div class="status" id="pvStatus"></div>
+  <label>出力方式</label>
+  <select id="mode">
+    <option value="auto">自動（おすすめ）</option>
+    <option value="webcodecs">高速書き出し（WebCodecs）</option>
+    <option value="recorder">録画方式（再生しながら記録）</option>
+  </select>
+  <label>画質（ビットレート）</label>
+  <select id="bitrate"><option value="4000000">標準 4Mbps</option><option value="6000000">高画質 6Mbps</option><option value="8000000">最高 8Mbps</option></select>
+  <button class="primary" id="btnExport" style="width:100%;margin-top:10px">MP4を作る</button>
+  <button id="btnCancel" style="width:100%" hidden>中止</button>
+  <progress id="prog" value="0" max="1" hidden></progress>
+  <div class="status" id="exStatus"></div>
+  <div id="result"></div>
+</div></details>
+</div>
+</div>
+</main>
+
+<script>
+'use strict';
+// ====== 定数 ======
+const W = 1080, H = 1920, FPS = 30, SR = 48000;
+const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';
+const SE_LIST = [
+  ['SE01','ポンッ','メッセージ受信'],['SE02','ピコン','メッセージ返信'],['SE03','ドンッ','衝撃'],
+  ['SE04','チーン','絶望・失敗'],['SE05','デデン','オチ'],['SE06','ズーン','気まずさ'],['SE07','キラリン','原作紹介']];
+const HEADER_H = 250, SIDE = 40, GAP = 30;
+const $ = id => document.getElementById(id);
+
+// ====== 状態 ======
+const DEFAULT_STATE = () => ({
+  title: '', series: '古典文学、令和にしたら笑。', room: '', script: '',
+  messages: [], chars: {},
+  opts: { perChar: 0.11, baseDur: 0.9, minDur: 1.3, maxDur: 6, seOn: true, seVol: 0.8, seLeft: 'SE01', seRight: 'SE02', bitrate: 4000000, mode: 'auto' },
+  design: { bgColor: '#f3efe6', headerColor: '#3b2f4a', headerText: '#ffffff', fontSize: 46, shape: 'round', bottomMargin: 330,
+    noteColor: '#7a7181', showNames: true, group: true, showTitle: true, titleDur: 2.5, titleSE: 'SE03', titleDim: 0.35, titleColor: '#ffffff', titleNote: '', titleBg: '#3b2f4a', titleUseImg: false, hasBg: false },
+  origin: { show: true, work: '', part: '', author: '', era: '', genre: '', synopsis: '', source: '', discOn: true,
+    disc: '※この動画は原作をもとに現代風に脚色した創作です。セリフや設定の一部はオリジナルです。', endDur: 6, endSE: 'SE07' }
+});
+let state = DEFAULT_STATE();
+const PALETTE = [['#f7c6d0','#2a2430'],['#ffffff','#2a2430'],['#cfe3f7','#2a2430'],['#d9f0d3','#2a2430'],['#fde7b8','#2a2430'],['#e5d7f5','#2a2430']];
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('kotenReiwa_v1') || 'null');
+    if (s) { const d = DEFAULT_STATE(); state = { ...d, ...s, opts: { ...d.opts, ...s.opts }, design: { ...d.design, ...s.design }, origin: { ...d.origin, ...s.origin } }; }
+  } catch (e) { console.warn(e); }
+}
+let saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem('kotenReiwa_v1', JSON.stringify(state)); } catch (e) {} }, 300);
+}
+
+// ====== 端末内の保存（画像・効果音） ======
+const idb = {
+  db: null,
+  async open() {
+    if (this.db) return this.db;
+    this.db = await new Promise((res, rej) => {
+      const r = indexedDB.open('koten-reiwa', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('assets');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async tx(mode, fn) {
+    try {
+      const db = await this.open();
+      return await new Promise((res, rej) => {
+        const t = db.transaction('assets', mode); const st = t.objectStore('assets');
+        const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error);
+      });
+    } catch (e) { console.warn('IDB', e); return null; }
+  },
+  get(k) { return this.tx('readonly', st => st.get(k)); },
+  set(k, v) { return this.tx('readwrite', st => st.put(v, k)); },
+  del(k) { return this.tx('readwrite', st => st.delete(k)); },
+  keys() { return this.tx('readonly', st => st.getAllKeys()); }
+};
+async function fileToRecord(file) { return { type: file.type, name: file.name, buf: await file.arrayBuffer() }; }
+
+const images = {};      // 'bg' / 'icon:名前' → HTMLImageElement
+const userSE = {};      // 'SE01' → { buffer, name }
+const synthSE = {};     // 'SE01' → AudioBuffer
+function loadImage(rec) {
+  return new Promise((res) => {
+    const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type || 'image/png' }));
+    const img = new Image(); img.onload = () => res(img); img.onerror = () => res(null); img.src = url;
+  });
+}
+let decodeCtx = null;
+async function decodeAudio(buf) {
+  if (!decodeCtx) decodeCtx = new OfflineAudioContext(2, 1, SR);
+  return await decodeCtx.decodeAudioData(buf.slice(0));
+}
+async function loadAssets() {
+  const keys = (await idb.keys()) || [];
+  for (const k of keys) {
+    const rec = await idb.get(k); if (!rec) continue;
+    if (k === 'bg' || k.startsWith('icon:')) { const img = await loadImage(rec); if (img) images[k] = img; }
+    else if (k.startsWith('se:')) { try { userSE[k.slice(3)] = { buffer: await decodeAudio(rec.buf), name: rec.name }; } catch (e) { console.warn(e); } }
+  }
+}
+
+// ====== 台本の解析 ======
+function normSE(s) {
+  if (s == null || s === '') return null;
+  s = String(s).trim().toUpperCase();
+  if (/^(なし|NONE|OFF|0)$/.test(s)) return 'none';
+  const n = s.replace(/\D/g, ''); return n ? 'SE' + n.padStart(2, '0') : null;
+}
+const NARR = /^(ナレ|ナレーション|ナレーター|地の文|ト書き|語り)$/;
+function normalizeItem(o) {
+  if (o.type === 'pause') return { type: 'pause', duration: +o.duration || 1 };
+  const side = ({ left: 'left', right: 'right', center: 'center', '左': 'left', '右': 'right', '中央': 'center' })[o.side] || null;
+  return { type: 'msg', speaker: String(o.speaker || ''), text: String(o.text || ''), side,
+    duration: (o.duration === '' || o.duration == null || isNaN(+o.duration)) ? null : +o.duration, sound: normSE(o.sound) };
+}
+function parseScript(src) {
+  src = src.replace(/^﻿/, '').trim();
+  if (/^[\[{]/.test(src)) {
+    try {
+      let j = JSON.parse(src);
+      if (!Array.isArray(j)) {
+        if (j.title) state.title = j.title;
+        if (j.origin) state.origin = { ...state.origin, ...j.origin };
+        j = j.messages || j.lines || j.script || [];
+      }
+      return j.map(normalizeItem);
+    } catch (e) { /* JSONでなければ通常の台本として読む */ }
+  }
+  const out = [];
+  for (const raw of src.split(/\r?\n/)) {
+    let line = raw.trim(); if (!line) continue;
+    let m;
+    if ((m = line.match(/^[\[［【(（]\s*(?:間|ま|pause|wait)\s*[:：]?\s*([\d.]+)?\s*(?:秒|s)?\s*[\]］】)）]$/i))) {
+      out.push({ type: 'pause', duration: m[1] ? +m[1] : 1 }); continue;
+    }
+    let sound = null, dur = null;
+    line = line.replace(/[\[［【]\s*(SE\s*\d{1,2}|なし|none)\s*[\]］】]/gi, (_, s) => { sound = normSE(s); return ''; });
+    line = line.replace(/[{｛]\s*([\d.]+)\s*(?:秒|s)?\s*[}｝]/, (_, d) => { dur = +d; return ''; }).trim();
+    if (/^[※＊*]/.test(line)) { out.push({ type: 'msg', speaker: '', side: 'center', text: line.replace(/^[※＊*]\s*/, ''), sound, duration: dur }); continue; }
+    m = line.match(/^([^：:「」\s][^：:「」]{0,19}?)\s*[：:]\s*(.*)$/) || line.match(/^([^「」：:]{1,20}?)\s*(「.*」)$/);
+    if (m) {
+      const name = m[1].trim(); let text = m[2].trim();
+      if (/^「[\s\S]*」$/.test(text)) text = text.slice(1, -1);
+      if (NARR.test(name)) out.push({ type: 'msg', speaker: '', side: 'center', text, sound, duration: dur });
+      else out.push({ type: 'msg', speaker: name, side: null, text, sound, duration: dur });
+    } else if (out.length && out[out.length - 1].type === 'msg') {
+      const p = out[out.length - 1]; p.text += '\n' + line; if (sound) p.sound = sound; if (dur) p.duration = dur;
+    } else {
+      out.push({ type: 'msg', speaker: '', side: 'center', text: line, sound, duration: dur });
+    }
+  }
+  return out;
+}
+function syncChars() {
+  const names = [];
+  for (const m of state.messages) if (m.type === 'msg' && m.speaker && !names.includes(m.speaker)) names.push(m.speaker);
+  let i = Object.keys(state.chars).length;
+  const noRight = !Object.values(state.chars).some(c => c.side === 'right');
+  names.forEach((n, idx) => {
+    if (!state.chars[n]) {
+      const [bc, tc] = PALETTE[(i++) % PALETTE.length];
+      state.chars[n] = { side: (idx === 0 && noRight) ? 'right' : 'left', bubble: bc, text: tc, showIcon: true, iconColor: ['#b9a3d6','#e8a0a0','#8fb8de','#9ccc9c','#e6c07b'][i % 5] };
+    }
+  });
+  for (const n of Object.keys(state.chars)) if (!names.includes(n) && !state.chars[n].manual) delete state.chars[n];
+}
+function sideOf(m) {
+  if (m.side) return m.side;
+  if (!m.speaker) return 'center';
+  return (state.chars[m.speaker] && state.chars[m.speaker].side) || 'left';
+}
+function charOf(name) { return state.chars[name] || { side: 'left', bubble: '#fff', text: '#222', showIcon: false, iconColor: '#bbb' }; }
+function autoDur(text) {
+  const o = state.opts; const n = [...String(text).replace(/\s/g, '')].length;
+  return Math.min(o.maxDur, Math.max(o.minDur, o.baseDur + n * o.perChar));
+}
+function resolveSound(m, side) {
+  if (m.sound) return m.sound === 'none' ? null : m.sound;
+  if (side === 'left') return state.opts.seLeft === 'none' ? null : state.opts.seLeft;
+  if (side === 'right') return state.opts.seRight === 'none' ? null : state.opts.seRight;
+  return null;
+}
+
+// ====== タイムライン・レイアウト ======
+function font(size, weight = 400) { return `${weight} ${Math.round(size)}px ${FONT}`; }
+const KIN = '、。，．・：；？！ー～」』）］｝〉》】ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ…‥!?,.)]}';
+function wrap(ctx, text, maxW) {
+  const lines = [];
+  for (const para of String(text).split('\n')) {
+    let cur = '';
+    for (const c of [...para]) {
+      const test = cur + c;
+      if (cur && ctx.measureText(test).width > maxW) {
+        if (KIN.includes(c)) { cur = test; continue; }
+        lines.push(cur); cur = c;
+      } else cur = test;
+    }
+    // 最後の行が1文字だけになるのを避ける
+    if (lines.length && [...cur].length === 1 && !KIN.includes(cur) && [...lines[lines.length - 1]].length > 3) {
+      const p = [...lines.pop()]; const moved = p.pop(); lines.push(p.join('')); cur = moved + cur;
+    }
+    lines.push(cur);
+  }
+  return lines;
+}
+function buildTimeline(ctx) {
+  const d = state.design, o = state.origin;
+  const tl = { titleEnd: 0, msgs: [], events: [], chatStart: 0, endStart: 0, total: 0 };
+  let t = 0;
+  if (d.showTitle && state.title) {
+    tl.titleEnd = +d.titleDur || 2;
+    if (d.titleSE && d.titleSE !== 'none') tl.events.push({ t: 0.05, id: d.titleSE });
+    t = tl.titleEnd;
+  }
+  tl.chatStart = t; t += 0.4;
+  for (const m of state.messages) {
+    if (m.type === 'pause') { t += +m.duration || 0; continue; }
+    const side = sideOf(m);
+    const it = { m, side, start: t };
+    const snd = resolveSound(m, side); if (snd) tl.events.push({ t, id: snd });
+    tl.msgs.push(it);
+    t += (m.duration != null ? m.duration : autoDur(m.text));
+  }
+  t += 0.6;
+  if (o.show) { tl.endStart = t; if (o.endSE && o.endSE !== 'none') tl.events.push({ t: t + 0.1, id: o.endSE }); t += +o.endDur || 5; }
+  tl.total = Math.max(t, 1);
+  layout(ctx, tl);
+  return tl;
+}
+function layout(ctx, tl) {
+  const d = state.design; const fs = +d.fontSize || 46; const lh = fs * 1.42;
+  const padX = fs * 0.62, padY = fs * 0.45, iconS = 104, maxW = W * 0.64;
+  let y = 0, prev = null;
+  for (const it of tl.msgs) {
+    if (it.side === 'center') {
+      const nfs = fs * 0.72; ctx.font = font(nfs);
+      const lines = wrap(ctx, it.m.text, W * 0.74);
+      const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 64;
+      it.box = { lines, w, h: lines.length * nfs * 1.45 + 34, fs: nfs, lh: nfs * 1.45 };
+      it.y = y; it.h = it.box.h; y += it.h + GAP; prev = null; continue;
+    }
+    const c = charOf(it.m.speaker);
+    const cont = d.group && prev && prev.side === it.side && prev.m.speaker === it.m.speaker;
+    const showIcon = c.showIcon && !cont;
+    const iconSpace = c.showIcon ? iconS + 18 : 0;
+    ctx.font = font(fs);
+    const lines = wrap(ctx, it.m.text || ' ', maxW - padX * 2 - (c.showIcon ? 0 : 0));
+    const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
+    const h = lines.length * lh + padY * 2;
+    const nameH = (it.side === 'left' && d.showNames && !cont) ? fs * 0.6 + 14 : 0;
+    it.box = { lines, w, h, nameH, lh, fs, padX, padY, showIcon, iconSpace, iconS, tail: !cont };
+    it.y = (cont ? y - GAP + 14 : y);
+    it.h = Math.max(nameH + h, showIcon ? iconS : 0);
+    y = it.y + it.h + GAP; prev = it;
+  }
+  tl.contentH = y;
+  tl.viewTop = HEADER_H + 30; tl.viewBottom = H - (+d.bottomMargin || 0); tl.viewH = tl.viewBottom - tl.viewTop;
+}
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeInOut = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const easeOutBack = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+function scrollAt(tl, t) {
+  let k = -1; for (let i = 0; i < tl.msgs.length; i++) { if (tl.msgs[i].start <= t) k = i; else break; }
+  if (k < 0) return 0;
+  const tgt = i => Math.max(0, tl.msgs[i].y + tl.msgs[i].h - tl.viewH);
+  const prev = k > 0 ? tgt(k - 1) : 0;
+  return prev + (tgt(k) - prev) * easeInOut(clamp((t - tl.msgs[k].start) / 0.28));
+}
+
+// ====== 描画 ======
+function rr(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawBg(ctx) {
+  ctx.fillStyle = state.design.bgColor; ctx.fillRect(0, 0, W, H);
+  const img = images.bg;
+  if (img && state.design.hasBg) {
+    const s = Math.max(W / img.width, H / img.height), iw = img.width * s, ih = img.height * s;
+    ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+  }
+}
+function drawIcon(ctx, name, x, y, s) {
+  const c = charOf(name), img = images['icon:' + name];
+  ctx.save(); ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); ctx.closePath();
+  if (img) {
+    ctx.clip(); const sc = Math.max(s / img.width, s / img.height), iw = img.width * sc, ih = img.height * sc;
+    ctx.drawImage(img, x + (s - iw) / 2, y + (s - ih) / 2, iw, ih);
+  } else {
+    ctx.fillStyle = c.iconColor || '#bbb'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = font(s * 0.46, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText([...name][0] || '?', x + s / 2, y + s / 2 + 2);
+  }
+  ctx.restore();
+}
+function drawMsg(ctx, it, y, a) {
+  const d = state.design, b = it.box;
+  const alpha = clamp(a * 2.5), s = 0.82 + 0.18 * easeOutBack(clamp(a));
+  ctx.save(); ctx.globalAlpha *= alpha;
+  if (it.side === 'center') {
+    const x = (W - b.w) / 2;
+    ctx.translate(W / 2, y + b.h / 2); ctx.scale(s, s); ctx.translate(-W / 2, -(y + b.h / 2));
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; rr(ctx, x, y, b.w, b.h, Math.min(b.h / 2, 40)); ctx.fill();
+    ctx.fillStyle = d.noteColor; ctx.font = font(b.fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    b.lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 17 + b.lh * (i + 0.5)));
+    ctx.restore(); return;
+  }
+  const c = charOf(it.m.speaker), left = it.side === 'left';
+  const bx = left ? SIDE + b.iconSpace : W - SIDE - b.iconSpace - b.w;
+  const by = y + b.nameH;
+  const ax = left ? bx : bx + b.w;
+  ctx.translate(ax, by); ctx.scale(s, s); ctx.translate(-ax, -by);
+  if (b.showIcon) drawIcon(ctx, it.m.speaker, left ? SIDE : W - SIDE - b.iconS, y, b.iconS);
+  if (b.nameH) { ctx.fillStyle = d.noteColor; ctx.font = font(b.fs * 0.6, 700); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(it.m.speaker, bx + 6, y + 2); }
+  const r = d.shape === 'square' ? 12 : d.shape === 'pill' ? b.h / 2 : b.fs * 0.85;
+  ctx.fillStyle = c.bubble;
+  ctx.shadowColor = 'rgba(0,0,0,0.10)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  rr(ctx, bx, by, b.w, b.h, r); ctx.fill();
+  if (b.tail) {
+    ctx.beginPath();
+    if (left) { ctx.moveTo(bx + 4, by + 22); ctx.lineTo(bx - 16, by + 12); ctx.lineTo(bx + 14, by + 50); }
+    else { ctx.moveTo(bx + b.w - 4, by + 22); ctx.lineTo(bx + b.w + 16, by + 12); ctx.lineTo(bx + b.w - 14, by + 50); }
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = c.text; ctx.font = font(b.fs); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  b.lines.forEach((l, i) => ctx.fillText(l, bx + b.padX, by + b.padY + b.lh * (i + 0.5)));
+  ctx.restore();
+}
+function drawHeader(ctx, tl) {
+  const d = state.design;
+  ctx.fillStyle = d.headerColor; ctx.fillRect(0, 0, W, HEADER_H);
+  ctx.strokeStyle = d.headerText; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(78, HEADER_H - 112); ctx.lineTo(52, HEADER_H - 85); ctx.lineTo(78, HEADER_H - 58); ctx.stroke();
+  let room = state.room;
+  if (!room) { const l = Object.keys(state.chars).find(n => state.chars[n].side === 'left'); room = l || state.title || ''; }
+  ctx.fillStyle = d.headerText; ctx.font = font(46, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let r = room; while (r.length > 1 && ctx.measureText(r).width > W - 260) r = r.slice(0, -1);
+  ctx.fillText(r === room ? r : r + '…', W / 2, HEADER_H - 85);
+}
+function drawChat(ctx, tl, t) {
+  drawBg(ctx);
+  const sc = scrollAt(tl, t);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, HEADER_H, W, H - HEADER_H); ctx.clip();
+  for (const it of tl.msgs) {
+    if (it.start > t) break;
+    const y = tl.viewTop + it.y - sc;
+    if (y + it.h < HEADER_H - 50 || y > H) continue;
+    drawMsg(ctx, it, y, (t - it.start) / 0.22);
+  }
+  ctx.restore();
+  drawHeader(ctx, tl);
+}
+function drawTitleBg(ctx) {
+  const d = state.design;
+  ctx.fillStyle = d.titleBg || d.bgColor; ctx.fillRect(0, 0, W, H);
+  const img = images.bg;
+  if (img && d.hasBg && d.titleUseImg) {
+    const s = Math.max(W / img.width, H / img.height), iw = img.width * s, ih = img.height * s;
+    ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+  }
+}
+function drawTitle(ctx, t) {
+  const d = state.design;
+  drawTitleBg(ctx);
+  ctx.fillStyle = `rgba(0,0,0,${d.titleDim})`; ctx.fillRect(0, 0, W, H);
+  const p = easeOutBack(clamp(t / 0.45)), a = clamp(t / 0.25);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.translate(W / 2, H * 0.44); ctx.scale(0.85 + 0.15 * p, 0.85 + 0.15 * p); ctx.translate(-W / 2, -H * 0.44);
+  ctx.fillStyle = d.titleColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = font(92, 800);
+  const lines = wrap(ctx, state.title, W - 170); const lh = 128;
+  const top = H * 0.44 - (lines.length * lh) / 2;
+  if (state.series) { ctx.font = font(40, 700); ctx.globalAlpha = a * 0.85; ctx.fillText(state.series, W / 2, top - 70); ctx.globalAlpha = a; }
+  ctx.font = font(92, 800);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 18;
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, top + lh * (i + 0.5)));
+  ctx.shadowColor = 'transparent';
+  let ny = top + lines.length * lh + 70;
+  if (state.origin.work) { ctx.font = font(40, 400); ctx.fillText('原作：' + state.origin.work, W / 2, ny); ny += 64; }
+  if (d.titleNote) {
+    ctx.font = font(32, 400); ctx.globalAlpha = a * 0.9;
+    wrap(ctx, d.titleNote, W - 200).forEach(l => { ctx.fillText(l, W / 2, ny); ny += 46; });
+    ctx.globalAlpha = a;
+  }
+  ctx.restore();
+}
+function drawEnding(ctx, t) {
+  const o = state.origin;
+  drawTitleBg(ctx); ctx.fillStyle = `rgba(0,0,0,${state.design.titleDim})`; ctx.fillRect(0, 0, W, H);
+  const cx = 70, cw = W - 140, inner = cw - 100;
+  const rows = [['作品', o.work], ['章・段', o.part], ['作者', o.author], ['成立', o.era], ['ジャンル', o.genre]].filter(r => r[1]);
+  let fs = 44;
+  const measure = () => {
+    let h = 70 + 110;
+    ctx.font = font(fs);
+    const rl = rows.map(r => wrap(ctx, r[1], inner - fs * 4.4)); rl.forEach(l => h += l.length * fs * 1.5 + 14);
+    ctx.font = font(fs * 0.82); const syn = o.synopsis ? wrap(ctx, o.synopsis, inner) : [];
+    if (syn.length) h += 40 + fs * 1.1 + syn.length * fs * 0.82 * 1.6;
+    ctx.font = font(fs * 0.62); const src = o.source ? wrap(ctx, '出典・参考：' + o.source, inner) : [];
+    const disc = (o.discOn && o.disc) ? wrap(ctx, o.disc, inner) : [];
+    h += (src.length + disc.length) * fs * 0.62 * 1.6 + (src.length || disc.length ? 40 : 0);
+    return { h: h + 50, rl, syn, src, disc };
+  };
+  let m = measure(); while (m.h > H - 500 && fs > 26) { fs -= 2; m = measure(); }
+  const a = easeOutBack(clamp(t / 0.5));
+  let y = (H - m.h) / 2 - 60;
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(0.9 + 0.1 * a, 0.9 + 0.1 * a); ctx.translate(-W / 2, -H / 2);
+  ctx.fillStyle = '#fffdf8'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; rr(ctx, cx, y, cw, m.h, 40); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#5b3f78'; ctx.fillRect(cx + 50, y + 60, 12, 70);
+  ctx.fillStyle = '#2a2430'; ctx.font = font(58, 800); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('今回の原作', cx + 84, y + 96);
+  y += 180;
+  rows.forEach((r, i) => {
+    ctx.font = font(fs * 0.7, 700); ctx.fillStyle = '#8a7f92'; ctx.fillText(r[0], cx + 50, y + fs * 0.75);
+    ctx.font = font(fs, i === 0 ? 800 : 400); ctx.fillStyle = '#2a2430';
+    m.rl[i].forEach((l, j) => ctx.fillText(l, cx + 50 + fs * 4.4, y + fs * 0.75 + j * fs * 1.5));
+    y += m.rl[i].length * fs * 1.5 + 14;
+  });
+  if (m.syn.length) {
+    y += 40; ctx.font = font(fs * 0.7, 700); ctx.fillStyle = '#8a7f92'; ctx.fillText('あらすじ', cx + 50, y + fs * 0.4); y += fs * 1.1;
+    ctx.font = font(fs * 0.82); ctx.fillStyle = '#2a2430';
+    m.syn.forEach(l => { ctx.fillText(l, cx + 50, y + fs * 0.5); y += fs * 0.82 * 1.6; });
+  }
+  if (m.src.length || m.disc.length) {
+    y += 40; ctx.font = font(fs * 0.62); ctx.fillStyle = '#7a7181';
+    [...m.src, ...m.disc].forEach(l => { ctx.fillText(l, cx + 50, y + fs * 0.35); y += fs * 0.62 * 1.6; });
+  }
+  ctx.restore();
+}
+function renderFrame(ctx, tl, t) {
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+  if (tl.titleEnd > 0 && t < tl.titleEnd - 0.3) { drawTitle(ctx, t); return; }
+  drawChat(ctx, tl, t);
+  if (tl.titleEnd > 0 && t < tl.titleEnd) { ctx.save(); ctx.globalAlpha = clamp((tl.titleEnd - t) / 0.3); drawTitle(ctx, t); ctx.restore(); }
+  if (tl.endStart && t >= tl.endStart) { ctx.save(); ctx.globalAlpha = clamp((t - tl.endStart) / 0.4); drawEnding(ctx, t - tl.endStart); ctx.restore(); }
+}
+
+// ====== 効果音 ======
+async function makeSynthSE(id) {
+  const dur = { SE01: .25, SE02: .32, SE03: .8, SE04: 2.0, SE05: 1.0, SE06: 1.6, SE07: 1.1 }[id] || .5;
+  const oc = new OfflineAudioContext(2, Math.ceil(dur * SR), SR);
+  const out = oc.createGain(); out.gain.value = 0.9; out.connect(oc.destination);
+  const tone = (type, f0, f1, t0, len, vol, lp) => {
+    const o = oc.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t0);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + len);
+    const g = oc.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    let node = o;
+    if (lp) { const f = oc.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); node = f; }
+    node.connect(g); g.connect(out); o.start(t0); o.stop(t0 + len + 0.02);
+  };
+  const noise = (t0, len, vol, lp) => {
+    const b = oc.createBuffer(1, Math.ceil(len * SR), SR), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const s = oc.createBufferSource(); s.buffer = b; const f = oc.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp;
+    const g = oc.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t0);
+  };
+  switch (id) {
+    case 'SE01': tone('sine', 1150, 480, 0, 0.15, 0.6); break;
+    case 'SE02': tone('sine', 1320, 0, 0, 0.09, 0.42); tone('sine', 1975, 0, 0.09, 0.2, 0.42); break;
+    case 'SE03': tone('sine', 160, 38, 0, 0.7, 0.95); noise(0, 0.18, 0.7, 700); break;
+    case 'SE04': [1, 2.76, 5.4, 8.9].forEach((k, i) => tone('sine', 1040 * k, 0, 0, 1.9 / (i + 1), 0.32 / (i + 1))); break;
+    case 'SE05': tone('square', 196, 0, 0, 0.17, 0.22, 2500); tone('sine', 98, 0, 0, 0.17, 0.5);
+      tone('square', 131, 0, 0.26, 0.7, 0.26, 2500); tone('sine', 65, 0, 0.26, 0.7, 0.6); break;
+    case 'SE06': tone('sawtooth', 92, 46, 0, 1.5, 0.35, 400); tone('sine', 58, 40, 0, 1.5, 0.55); break;
+    case 'SE07': [1568, 2093, 2637, 3136, 4186].forEach((f, i) => tone('sine', f, 0, i * 0.075, 0.55, 0.22)); break;
+  }
+  return await oc.startRendering();
+}
+async function getSE(id) {
+  if (userSE[id]) return userSE[id].buffer;
+  if (!synthSE[id]) synthSE[id] = await makeSynthSE(id);
+  return synthSE[id];
+}
+async function renderMix(tl) {
+  const oc = new OfflineAudioContext(2, Math.max(SR, Math.ceil(tl.total * SR)), SR);
+  const g = oc.createGain(); g.gain.value = +state.opts.seVol; g.connect(oc.destination);
+  if (state.opts.seOn) {
+    for (const e of tl.events) {
+      const buf = await getSE(e.id); if (!buf) continue;
+      const s = oc.createBufferSource(); s.buffer = buf; s.connect(g); s.start(e.t);
+    }
+  }
+  return await oc.startRendering();
+}
+let audioCtx = null;
+function getAC() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SR });
+  return audioCtx;
+}
+
+// ====== MP4 書き出し（自作・依存ライブラリなし） ======
+const MP4 = (() => {
+  const u8 = a => new Uint8Array(a);
+  const u32 = n => u8([n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255]);
+  const u16 = n => u8([n >> 8 & 255, n & 255]);
+  const str = s => u8([...s].map(c => c.charCodeAt(0)));
+  const zeros = n => new Uint8Array(n);
+  const cat = arr => { let len = 0; for (const a of arr) len += a.length; const o = new Uint8Array(len); let p = 0; for (const a of arr) { o.set(a, p); p += a.length; } return o; };
+  const box = (type, ...parts) => { const body = cat(parts); return cat([u32(body.length + 8), str(type), body]); };
+  const fbox = (type, v, f, ...parts) => box(type, u8([v, f >> 16 & 255, f >> 8 & 255, f & 255]), ...parts);
+  const u32list = list => { const b = new Uint8Array(list.length * 4), dv = new DataView(b.buffer); list.forEach((n, i) => dv.setUint32(i * 4, n)); return b; };
+  const MATRIX = u32list([0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000]);
+  const desc = (tag, body) => cat([u8([tag, body.length]), body]);
+
+  function stbl(tr) {
+    const n = tr.sizes.length;
+    const parts = [fbox('stsd', 0, 0, u32(1), tr.entry)];
+    const stts = []; for (const d of tr.deltas) { if (stts.length && stts[stts.length - 1][1] === d) stts[stts.length - 1][0]++; else stts.push([1, d]); }
+    parts.push(fbox('stts', 0, 0, u32(stts.length), u32list(stts.flat())));
+    if (tr.ctts) {
+      const c = []; for (const d of tr.ctts) { if (c.length && c[c.length - 1][1] === d) c[c.length - 1][0]++; else c.push([1, d]); }
+      parts.push(fbox('ctts', 0, 0, u32(c.length), u32list(c.flat())));
+    }
+    if (tr.keys) parts.push(fbox('stss', 0, 0, u32(tr.keys.length), u32list(tr.keys)));
+    parts.push(fbox('stsc', 0, 0, u32(1), u32list([1, 1, 1])));
+    parts.push(fbox('stsz', 0, 0, u32(0), u32(n), u32list(tr.sizes)));
+    parts.push(fbox('stco', 0, 0, u32(n), u32list(tr.offsets)));
+    return box('stbl', ...parts);
+  }
+  function trak(tr, movieDurMs) {
+    const vid = tr.handler === 'vide';
+    const tkhd = fbox('tkhd', 0, 3, u32(0), u32(0), u32(tr.id), u32(0), u32(movieDurMs), zeros(8), u16(0), u16(0), u16(vid ? 0 : 0x100), u16(0), MATRIX,
+      u32(vid ? tr.width * 65536 : 0), u32(vid ? tr.height * 65536 : 0));
+    const edts = box('edts', fbox('elst', 0, 0, u32(1), u32(movieDurMs), u32(tr.mediaTime || 0), u16(1), u16(0)));
+    const mdhd = fbox('mdhd', 0, 0, u32(0), u32(0), u32(tr.timescale), u32(tr.duration), u16(0x55c4), u16(0));
+    const hdlr = fbox('hdlr', 0, 0, u32(0), str(tr.handler), zeros(12), str(vid ? 'VideoHandler\0' : 'SoundHandler\0'));
+    const mh = vid ? fbox('vmhd', 0, 1, zeros(8)) : fbox('smhd', 0, 0, zeros(4));
+    const dinf = box('dinf', fbox('dref', 0, 0, u32(1), fbox('url ', 0, 1)));
+    return box('trak', tkhd, edts, box('mdia', mdhd, hdlr, box('minf', mh, dinf, stbl(tr))));
+  }
+  function avc1(w, h, avcC) {
+    return box('avc1', zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x480000), u32(0x480000), u32(0), u16(1), zeros(32), u16(0x18), u16(0xffff), box('avcC', avcC));
+  }
+  function mp4a(sr, ch, asc, bitrate) {
+    const dcd = desc(4, cat([u8([0x40, 0x15, 0, 0, 0]), u32(bitrate), u32(bitrate), desc(5, asc)]));
+    const es = desc(3, cat([u16(1), u8([0]), dcd, desc(6, u8([2]))]));
+    return box('mp4a', zeros(6), u16(1), zeros(8), u16(ch), u16(16), u16(0), u16(0), u32(sr * 65536), fbox('esds', 0, 0, es));
+  }
+  // video: {samples:[{data,key,ts(µs)}], desc, width, height, fps}  audio: {samples:[{data,ts}], desc, sampleRate, channels, bitrate}
+  function build(video, audio) {
+    const vts = video.fps * 1000, fd = 1000;
+    const vs = video.samples;
+    const pts = vs.map(s => Math.round(s.ts * video.fps / 1e6));
+    const offs = pts.map((p, i) => p - i);
+    const minOff = Math.min(0, ...offs), needCtts = offs.some(o => o !== 0);
+    const shift = -minOff;
+    const vDurMs = Math.round(vs.length * 1000 / video.fps);
+    const vtrack = { id: 1, handler: 'vide', timescale: vts, duration: vs.length * fd, width: video.width, height: video.height,
+      entry: avc1(video.width, video.height, video.desc), sizes: vs.map(s => s.data.length), deltas: vs.map(() => fd),
+      ctts: needCtts ? offs.map(o => (o + shift) * fd) : null, mediaTime: shift * fd,
+      keys: vs.map((s, i) => s.key ? i + 1 : 0).filter(Boolean), offsets: [] };
+    const tracks = [vtrack];
+    let as = [];
+    if (audio && audio.samples.length) {
+      as = audio.samples;
+      const aDur = as.length * 1024;
+      tracks.push({ id: 2, handler: 'soun', timescale: audio.sampleRate, duration: aDur, entry: mp4a(audio.sampleRate, audio.channels, audio.desc, audio.bitrate || 128000),
+        sizes: as.map(s => s.data.length), deltas: as.map(() => 1024), ctts: null, keys: null, mediaTime: 0, offsets: [] });
+    }
+    const movieDurMs = vDurMs;
+    // 映像・音声を時間順に交互配置
+    const order = [];
+    let i = 0, j = 0;
+    while (i < vs.length || j < as.length) {
+      const tv = i < vs.length ? i / video.fps : Infinity, ta = j < as.length ? j * 1024 / audio.sampleRate : Infinity;
+      if (tv <= ta) order.push([0, i++]); else order.push([1, j++]);
+    }
+    const ftyp = box('ftyp', str('isom'), u32(512), str('isom'), str('iso2'), str('avc1'), str('mp41'));
+    const mvhd = fbox('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(movieDurMs), u32(0x10000), u16(0x100), zeros(10), MATRIX, zeros(24), u32(tracks.length + 1));
+    const makeMoov = () => box('moov', mvhd, ...tracks.map(t => trak(t, movieDurMs)));
+    tracks.forEach(t => t.offsets = new Array(t.sizes.length).fill(0));
+    const moovLen = makeMoov().length;
+    let pos = ftyp.length + moovLen + 8, mdatLen = 0;
+    for (const [k, idx] of order) { const sz = tracks[k].sizes[idx]; tracks[k].offsets[idx] = pos; pos += sz; mdatLen += sz; }
+    const moov = makeMoov();
+    const parts = [ftyp, moov, cat([u32(mdatLen + 8), str('mdat')])];
+    for (const [k, idx] of order) parts.push(k === 0 ? vs[idx].data : as[idx].data);
+    return new Blob(parts, { type: 'video/mp4' });
+  }
+  return { build };
+})();
+
+// ====== 出力 ======
+const toU8 = d => d instanceof ArrayBuffer ? new Uint8Array(d.slice(0)) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice();
+async function pickVideoConfig() {
+  if (!('VideoEncoder' in window)) return null;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640032', 'avc1.42e032']) {
+    const cfg = { codec, width: W, height: H, bitrate: +state.opts.bitrate, framerate: FPS, avc: { format: 'avc' } };
+    try { const r = await VideoEncoder.isConfigSupported(cfg); if (r.supported) return cfg; } catch (e) {}
+  }
+  return null;
+}
+async function pickAudioConfig() {
+  if (!('AudioEncoder' in window)) return null;
+  const cfg = { codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 2, bitrate: 128000 };
+  try { const r = await AudioEncoder.isConfigSupported(cfg); if (r.supported) return cfg; } catch (e) {}
+  return null;
+}
+function pickRecorderMime() {
+  if (!('MediaRecorder' in window)) return null;
+  const list = ['video/mp4;codecs="avc1.640028,mp4a.40.2"', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  return list.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || null;
+}
+let cancelFlag = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function exportWebCodecs(onProg) {
+  const vcfg = await pickVideoConfig(), acfg = await pickAudioConfig();
+  if (!vcfg) throw new Error('この端末ではH.264の高速書き出しが使えません');
+  if (!acfg) throw new Error('この端末ではAAC音声の高速書き出しが使えません');
+  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const tl = buildTimeline(ctx);
+  onProg(0, '効果音を合成中…');
+  const mix = await renderMix(tl);
+  let err = null;
+  // 音声
+  const aSamples = []; let aDesc = null;
+  const aenc = new AudioEncoder({ output: (c, meta) => { if (!aDesc && meta && meta.decoderConfig && meta.decoderConfig.description) aDesc = toU8(meta.decoderConfig.description); const b = new Uint8Array(c.byteLength); c.copyTo(b); aSamples.push({ data: b, ts: c.timestamp }); }, error: e => err = e });
+  aenc.configure(acfg);
+  const L = mix.getChannelData(0), R = mix.getChannelData(1), total = Math.ceil(tl.total * SR);
+  for (let i = 0; i < total; i += 1024) {
+    const n = Math.min(1024, total - i), buf = new Float32Array(n * 2);
+    buf.set(L.subarray(i, i + n), 0); buf.set(R.subarray(i, i + n), n);
+    const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / SR), data: buf });
+    aenc.encode(ad); ad.close();
+    if (aenc.encodeQueueSize > 20) await sleep(1);
+  }
+  await aenc.flush(); aenc.close();
+  if (err) throw err;
+  if (!aDesc) aDesc = new Uint8Array([0x11, 0x90]); // AAC-LC 48kHz stereo
+  aSamples.sort((a, b) => a.ts - b.ts);
+  // 映像
+  const vSamples = []; let vDesc = null;
+  const venc = new VideoEncoder({ output: (c, meta) => { if (!vDesc && meta && meta.decoderConfig && meta.decoderConfig.description) vDesc = toU8(meta.decoderConfig.description); const b = new Uint8Array(c.byteLength); c.copyTo(b); vSamples.push({ data: b, key: c.type === 'key', ts: c.timestamp }); }, error: e => err = e });
+  venc.configure(vcfg);
+  const N = Math.ceil(tl.total * FPS);
+  for (let f = 0; f < N; f++) {
+    if (cancelFlag) { try { venc.close(); } catch (e) {} throw new Error('中止しました'); }
+    if (err) throw err;
+    renderFrame(ctx, tl, f / FPS);
+    const vf = new VideoFrame(canvas, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close();
+    while (venc.encodeQueueSize > 6) await sleep(2);
+    if (f % 10 === 0) { onProg(f / N, `動画を書き出し中… ${Math.round(f / N * 100)}%`); await sleep(0); }
+  }
+  await venc.flush(); venc.close();
+  if (err) throw err;
+  if (!vDesc) throw new Error('映像の設定情報（avcC）を取得できませんでした');
+  onProg(1, 'MP4にまとめています…');
+  return MP4.build({ samples: vSamples, desc: vDesc, width: W, height: H, fps: FPS },
+    { samples: aSamples, desc: aDesc, sampleRate: SR, channels: 2, bitrate: 128000 });
+}
+async function exportRecorder(onProg) {
+  const mime = pickRecorderMime(); if (!mime) throw new Error('この端末では録画方式も使えません');
+  const canvas = $('preview'), ctx = canvas.getContext('2d');
+  const tl = buildTimeline(ctx);
+  const ac = getAC(); await ac.resume();
+  onProg(0, '効果音を合成中…');
+  const mix = await renderMix(tl);
+  const dest = ac.createMediaStreamDestination(); const src = ac.createBufferSource(); src.buffer = mix; src.connect(dest);
+  renderFrame(ctx, tl, 0);
+  const vs = canvas.captureStream(FPS);
+  const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: +state.opts.bitrate, audioBitsPerSecond: 128000 });
+  const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => rec.onstop = r);
+  rec.start(1000);
+  const startAt = ac.currentTime + 0.25; src.start(startAt);
+  await new Promise((res) => {
+    const loop = () => {
+      const t = ac.currentTime - startAt;
+      renderFrame(ctx, tl, clamp(t, 0, tl.total));
+      onProg(clamp(t / tl.total), `録画中…（画面を閉じずにお待ちください） ${Math.round(clamp(t / tl.total) * 100)}%`);
+      if (cancelFlag || t >= tl.total + 0.3) return res();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  rec.stop(); await done; try { src.stop(); } catch (e) {}
+  vs.getTracks().forEach(t => t.stop());
+  if (cancelFlag) throw new Error('中止しました');
+  return new Blob(chunks, { type: mime.split(';')[0] });
+}
+async function doExport() {
+  stopPreview();
+  const btn = $('btnExport'), prog = $('prog'), st = $('exStatus');
+  btn.disabled = true; $('btnCancel').hidden = false; prog.hidden = false; cancelFlag = false; $('result').innerHTML = '';
+  const onProg = (p, msg) => { prog.value = p; st.textContent = msg; };
+  const t0 = performance.now();
+  let blob = null, used = '';
+  try {
+    if (!state.messages.length) throw new Error('先に台本を読み込んでください');
+    const mode = $('mode').value;
+    if (mode === 'recorder') { blob = await exportRecorder(onProg); used = '録画方式'; }
+    else if (mode === 'webcodecs') { blob = await exportWebCodecs(onProg); used = '高速書き出し'; }
+    else {
+      const ok = (await pickVideoConfig()) && (await pickAudioConfig());
+      if (ok) { blob = await exportWebCodecs(onProg); used = '高速書き出し'; }
+      else { blob = await exportRecorder(onProg); used = '録画方式'; }
+    }
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    const ext = blob.type.includes('webm') ? 'webm' : 'mp4';
+    const name = (state.title || 'koten').replace(/[\\/:*?"<>|。、\s]/g, '_').slice(0, 30) + '_' + new Date().toISOString().slice(0, 10) + '.' + ext;
+    st.textContent = `完成しました（${used}・${(blob.size / 1048576).toFixed(1)}MB・${sec}秒）` + (ext !== 'mp4' ? '\n※この端末ではMP4で記録できずWebM形式になりました。' : '');
+    showResult(blob, name);
+    window.__lastExport = { blob, name, used };
+  } catch (e) {
+    console.error(e); st.textContent = 'エラー：' + (e && e.message || e);
+  } finally {
+    btn.disabled = false; $('btnCancel').hidden = true; prog.hidden = true;
+  }
+}
+function showResult(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const box = $('result'); box.innerHTML = '';
+  const v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); box.appendChild(v);
+  const file = new File([blob], name, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    const b = document.createElement('button'); b.className = 'primary'; b.style.width = '100%';
+    b.textContent = '保存・共有する（「ビデオを保存」で写真アプリへ）';
+    b.onclick = async () => { try { await navigator.share({ files: [file], title: state.title || '動画' }); } catch (e) { if (e.name !== 'AbortError') alert('共有できませんでした：' + e.message); } };
+    box.appendChild(b);
+  }
+  const a = document.createElement('a'); a.href = url; a.download = name; a.className = 'btn'; a.style.width = '100%'; a.style.textAlign = 'center';
+  a.textContent = 'ファイルとしてダウンロード（「ファイル」アプリへ）'; box.appendChild(a);
+}
+
+// ====== プレビュー ======
+let pv = null, pvTl = null;
+function previewStill() {
+  const ctx = $('preview').getContext('2d');
+  pvTl = buildTimeline(ctx);
+  renderFrame(ctx, pvTl, (+$('seek').value) * pvTl.total);
+  updatePvStatus();
+}
+function updatePvStatus(t) {
+  if (!pvTl) return;
+  const cur = t != null ? t : (+$('seek').value) * pvTl.total;
+  $('pvStatus').textContent = `${cur.toFixed(1)}秒 / 全体 ${pvTl.total.toFixed(1)}秒（セリフ${pvTl.msgs.length}件）` + (pvTl.total > 180 ? '\n※180秒を超えています。前編・後編に分けるのがおすすめです。' : '');
+}
+async function playPreview() {
+  stopPreview();
+  const ac = getAC(); ac.resume();
+  const ctx = $('preview').getContext('2d');
+  const tl = buildTimeline(ctx); pvTl = tl;
+  $('pvStatus').textContent = '準備中…';
+  const mix = await renderMix(tl);
+  let offset = (+$('seek').value) * tl.total; if (offset >= tl.total - 0.1) offset = 0;
+  const src = ac.createBufferSource(); src.buffer = mix; src.connect(ac.destination);
+  const startAt = ac.currentTime + 0.08; src.start(startAt, offset);
+  pv = { src, stop: false };
+  const loop = () => {
+    if (!pv || pv.stop) return;
+    const t = ac.currentTime - startAt + offset;
+    renderFrame(ctx, tl, clamp(t, 0, tl.total));
+    $('seek').value = clamp(t / tl.total); updatePvStatus(t);
+    if (t >= tl.total) { stopPreview(); return; }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function stopPreview() { if (pv) { pv.stop = true; try { pv.src.stop(); } catch (e) {} pv = null; } }
+
+// ====== 画面（UI） ======
+function seOptions(sel, withAuto, val) {
+  sel.innerHTML = (withAuto ? '<option value="">自動</option>' : '') + '<option value="none">なし</option>' +
+    SE_LIST.map(([id, n]) => `<option value="${id}">${id} ${n}</option>`).join('');
+  sel.value = val == null ? '' : val;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function renderMsgList() {
+  const box = $('msgList'); box.innerHTML = '';
+  const names = Object.keys(state.chars);
+  state.messages.forEach((m, i) => {
+    const div = document.createElement('div');
+    if (m.type === 'pause') {
+      div.className = 'msg pause';
+      div.innerHTML = `<div class="top"><span class="num">${i + 1}</span><b>（間）</b><input type="number" step="0.5" min="0" value="${m.duration}" data-k="duration">秒
+        <span style="flex:1"></span><button class="small" data-a="up">↑</button><button class="small" data-a="down">↓</button><button class="small" data-a="del">✕</button></div>`;
+    } else {
+      div.className = 'msg';
+      const opts = ['<option value="">※ナレーション</option>', ...names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`)].join('');
+      const auto = autoDur(m.text).toFixed(1);
+      div.innerHTML = `<div class="top"><span class="num">${i + 1}</span>
+        <select data-k="speaker">${opts}</select>
+        <select data-k="side"><option value="">位置:自動</option><option value="left">左</option><option value="right">右</option><option value="center">中央</option></select>
+        <input type="number" step="0.1" min="0.2" placeholder="${auto}" value="${m.duration == null ? '' : m.duration}" data-k="duration" title="表示秒数（空欄で自動）">秒
+        <select data-k="sound"></select>
+        <span style="flex:1"></span><button class="small" data-a="up">↑</button><button class="small" data-a="down">↓</button><button class="small" data-a="del">✕</button></div>
+        <textarea data-k="text">${esc(m.text)}</textarea>`;
+      div.querySelector('[data-k=speaker]').value = m.speaker;
+      div.querySelector('[data-k=side]').value = m.side || '';
+      seOptions(div.querySelector('[data-k=sound]'), true, m.sound || '');
+    }
+    div.addEventListener('input', e => {
+      const k = e.target.dataset.k; if (!k) return;
+      let v = e.target.value;
+      if (k === 'duration') v = v === '' ? null : +v;
+      if (k === 'side') v = v || null;
+      if (k === 'sound') v = v || null;
+      m[k] = v;
+      if (k === 'text') { const d = div.querySelector('[data-k=duration]'); if (d) d.placeholder = autoDur(v).toFixed(1); }
+      changed(k === 'speaker');
+    });
+    div.addEventListener('click', e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'del') state.messages.splice(i, 1);
+      if (a === 'up' && i > 0) [state.messages[i - 1], state.messages[i]] = [state.messages[i], state.messages[i - 1]];
+      if (a === 'down' && i < state.messages.length - 1) [state.messages[i + 1], state.messages[i]] = [state.messages[i], state.messages[i + 1]];
+      syncChars(); renderMsgList(); renderChars(); changed();
+    });
+    box.appendChild(div);
+  });
+  if (!state.messages.length) box.innerHTML = '<p class="hint">まだセリフがありません。上に台本を貼り付けて「台本を読み込む」を押してください。</p>';
+}
+function renderChars() {
+  const box = $('charList'); box.innerHTML = '';
+  Object.entries(state.chars).forEach(([name, c]) => {
+    const div = document.createElement('div'); div.className = 'char';
+    const img = images['icon:' + name];
+    div.innerHTML = `<div class="row">
+      <span class="chip" style="${img ? `background-image:url(${img.src})` : `background:${c.iconColor}`}"></span>
+      <input type="text" value="${esc(name)}" data-k="name">
+      <select data-k="side"><option value="left">左（相手）</option><option value="right">右（自分）</option></select></div>
+      <div class="row" style="margin-top:8px">
+      吹き出し<input type="color" value="${c.bubble}" data-k="bubble">
+      文字<input type="color" value="${c.text}" data-k="text">
+      アイコン色<input type="color" value="${c.iconColor}" data-k="iconColor">
+      <label class="check" style="margin:0"><input type="checkbox" data-k="showIcon" ${c.showIcon ? 'checked' : ''}>アイコン表示</label></div>
+      <div class="row"><label class="btn small" style="margin:6px 0">アイコン画像<input type="file" accept="image/*" data-k="icon" hidden></label>
+      <button class="small" data-a="clearIcon">画像を外す</button></div>`;
+    div.querySelector('[data-k=side]').value = c.side;
+    div.addEventListener('input', async e => {
+      const k = e.target.dataset.k;
+      if (k === 'side' || k === 'bubble' || k === 'text' || k === 'iconColor') { c[k] = e.target.value; changed(); }
+      if (k === 'showIcon') { c.showIcon = e.target.checked; changed(); }
+    });
+    div.addEventListener('change', async e => {
+      const k = e.target.dataset.k;
+      if (k === 'name') {
+        const nn = e.target.value.trim(); if (!nn || nn === name || state.chars[nn]) { e.target.value = name; return; }
+        state.chars[nn] = c; delete state.chars[name];
+        state.messages.forEach(m => { if (m.speaker === name) m.speaker = nn; });
+        if (images['icon:' + name]) { images['icon:' + nn] = images['icon:' + name]; delete images['icon:' + name];
+          const rec = await idb.get('icon:' + name); if (rec) { await idb.set('icon:' + nn, rec); await idb.del('icon:' + name); } }
+        renderChars(); renderMsgList(); changed();
+      }
+      if (k === 'icon' && e.target.files[0]) {
+        const rec = await fileToRecord(e.target.files[0]); const im = await loadImage(rec);
+        if (im) { images['icon:' + name] = im; await idb.set('icon:' + name, rec); }
+        renderChars(); changed();
+      }
+    });
+    div.querySelector('[data-a=clearIcon]').onclick = async () => { delete images['icon:' + name]; await idb.del('icon:' + name); renderChars(); changed(); };
+    box.appendChild(div);
+  });
+  if (!Object.keys(state.chars).length) box.innerHTML = '<p class="hint">台本を読み込むと登場人物がここに出ます。</p>';
+}
+function renderSETable() {
+  const t = $('seTable'); t.innerHTML = '';
+  SE_LIST.forEach(([id, n, use]) => {
+    const tr = document.createElement('tr');
+    const u = userSE[id];
+    tr.innerHTML = `<td><b>${id}</b><br>${n}</td><td class="hint">${use}<br>${u ? '読込済：' + esc(u.name) : '仮の音'}</td>
+      <td style="text-align:right"><button class="small" data-a="play">試聴</button>
+      <label class="btn small" style="margin:2px">読込<input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac" hidden></label>
+      ${u ? '<button class="small" data-a="reset">戻す</button>' : ''}</td>`;
+    tr.querySelector('[data-a=play]').onclick = async () => {
+      const ac = getAC(); ac.resume(); const b = await getSE(id); const s = ac.createBufferSource(); s.buffer = b;
+      const g = ac.createGain(); g.gain.value = +state.opts.seVol; s.connect(g); g.connect(ac.destination); s.start();
+    };
+    tr.querySelector('input[type=file]').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const rec = await fileToRecord(f); userSE[id] = { buffer: await decodeAudio(rec.buf), name: f.name }; await idb.set('se:' + id, rec); }
+      catch (err) { alert('この音声ファイルは読み込めませんでした（mp3・wav・m4aをお試しください）'); }
+      renderSETable();
+    };
+    const r = tr.querySelector('[data-a=reset]');
+    if (r) r.onclick = async () => { delete userSE[id]; await idb.del('se:' + id); renderSETable(); };
+    t.appendChild(tr);
+  });
+}
+// 入力欄と状態をつなぐ
+const BIND = [
+  ['title', 'title'], ['series', 'series'], ['room', 'room'],
+  ['perChar', 'opts.perChar', 'num'], ['baseDur', 'opts.baseDur', 'num'], ['minDur', 'opts.minDur', 'num'], ['maxDur', 'opts.maxDur', 'num'],
+  ['seOn', 'opts.seOn', 'chk'], ['seVol', 'opts.seVol', 'num'], ['seLeft', 'opts.seLeft'], ['seRight', 'opts.seRight'], ['bitrate', 'opts.bitrate', 'num'], ['mode', 'opts.mode'],
+  ['bgColor', 'design.bgColor'], ['headerColor', 'design.headerColor'], ['headerText', 'design.headerText'], ['fontSize', 'design.fontSize', 'num'],
+  ['shape', 'design.shape'], ['bottomMargin', 'design.bottomMargin', 'num'], ['noteColor', 'design.noteColor'], ['showNames', 'design.showNames', 'chk'],
+  ['group', 'design.group', 'chk'], ['showTitle', 'design.showTitle', 'chk'], ['titleDur', 'design.titleDur', 'num'], ['titleSE', 'design.titleSE'],
+  ['titleDim', 'design.titleDim', 'num'], ['titleColor', 'design.titleColor'], ['titleNote', 'design.titleNote'], ['titleBg', 'design.titleBg'], ['titleUseImg', 'design.titleUseImg', 'chk'],
+  ['showEnding', 'origin.show', 'chk'], ['o_work', 'origin.work'], ['o_part', 'origin.part'], ['o_author', 'origin.author'], ['o_era', 'origin.era'],
+  ['o_genre', 'origin.genre'], ['o_synopsis', 'origin.synopsis'], ['o_source', 'origin.source'], ['o_discOn', 'origin.discOn', 'chk'], ['o_disc', 'origin.disc'],
+  ['endDur', 'origin.endDur', 'num'], ['endSE', 'origin.endSE']
+];
+const getP = p => p.split('.').reduce((o, k) => o[k], state);
+const setP = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], state)[last] = v; };
+function fillInputs() {
+  for (const [id, p, type] of BIND) { const el = $(id); const v = getP(p); if (type === 'chk') el.checked = !!v; else el.value = v == null ? '' : v; }
+  $('script').value = state.script || '';
+  $('bgName').textContent = images.bg && state.design.hasBg ? '設定済み' : '';
+}
+function bindInputs() {
+  for (const [id, p, type] of BIND) {
+    const el = $(id);
+    const h = () => { setP(p, type === 'chk' ? el.checked : type === 'num' ? (+el.value || 0) : el.value); changed(); if (p.startsWith('opts.') && p !== 'opts.mode' && p !== 'opts.bitrate') renderMsgListPlaceholders(); };
+    el.addEventListener(el.tagName === 'SELECT' || type === 'chk' ? 'change' : 'input', h);
+  }
+  $('script').addEventListener('input', () => { state.script = $('script').value; saveState(); });
+}
+function renderMsgListPlaceholders() {
+  document.querySelectorAll('#msgList .msg').forEach((div, i) => {
+    const m = state.messages[i]; const d = div.querySelector('[data-k=duration]');
+    if (m && m.type === 'msg' && d) d.placeholder = autoDur(m.text).toFixed(1);
+  });
+}
+let stillTimer = null;
+function changed(rerenderChars) {
+  if (rerenderChars) { syncChars(); renderChars(); }
+  saveState();
+  if (!pv) { clearTimeout(stillTimer); stillTimer = setTimeout(previewStill, 120); }
+}
+
+const SAMPLE = {
+  title: '好きぴに逃げられたので人間やめた。', room: '安珍さま',
+  script: `清姫：ねえ、熊野にお参りしたら帰りにうち寄ってくれるって言ったよね？
+安珍：あー……うん、言ったっけ
+清姫：言った。絶対戻るって
+※ 数日後
+清姫：今どこ？
+清姫：え、もう村を通り過ぎたって本当？ [SE03]
+安珍：ちょっと急ぎの用事があって……ごめん
+清姫：待ってて。今から追いかけるね
+安珍：いや、大丈夫です
+清姫：大丈夫じゃないのは私のほう [SE06]
+[間 1]
+※ 清姫、川を渡るため大蛇の姿に
+安珍：道成寺の鐘の中に隠れました。ここなら安全
+清姫：見つけた [SE05]
+安珍：…… [SE04]`,
+  origin: { work: '安珍・清姫伝説（道成寺縁起）', part: '', author: '未詳', era: '平安時代（『今昔物語集』などに類話）', genre: '説話・伝説',
+    synopsis: '熊野詣の若い僧・安珍に恋した清姫は、帰りに立ち寄るという約束を破られ、逃げる安珍を追う。やがて大蛇となって日高川を渡り、道成寺の鐘に隠れた安珍を鐘ごと焼いてしまう。',
+    source: '『今昔物語集』巻十四ほか（※内容は投稿前に確認してください）' }
+};
+
+async function init() {
+  loadState();
+  ['seLeft', 'seRight', 'titleSE', 'endSE'].forEach(id => seOptions($(id), false, getP(BIND.find(b => b[0] === id)[1])));
+  await loadAssets();
+  fillInputs(); bindInputs(); renderMsgList(); renderChars(); renderSETable();
+  $('btnParse').onclick = () => {
+    state.script = $('script').value;
+    const items = parseScript(state.script);
+    if (!items.length) { alert('台本が空です'); return; }
+    state.messages = items; syncChars(); fillInputs(); renderMsgList(); renderChars(); changed();
+    $('seek').value = 0; previewStill();
+  };
+  $('btnSample').onclick = () => {
+    if (state.messages.length && !confirm('今の台本をサンプルに置き換えますか？')) return;
+    state.title = SAMPLE.title; state.room = SAMPLE.room; state.script = SAMPLE.script; state.chars = {};
+    state.origin = { ...state.origin, ...SAMPLE.origin };
+    state.messages = parseScript(SAMPLE.script); syncChars(); fillInputs(); renderMsgList(); renderChars(); changed();
+  };
+  $('btnAddMsg').onclick = () => { const n = Object.keys(state.chars)[0] || '人物A'; state.messages.push({ type: 'msg', speaker: n, side: null, text: '', duration: null, sound: null }); syncChars(); renderMsgList(); renderChars(); changed(); };
+  $('btnAddChar').onclick = () => {
+    const n = (prompt('追加する登場人物の名前') || '').trim(); if (!n) return;
+    if (state.chars[n]) { alert('その名前はもういます'); return; }
+    const [bc, tc] = PALETTE[Object.keys(state.chars).length % PALETTE.length];
+    state.chars[n] = { side: 'left', bubble: bc, text: tc, showIcon: true, iconColor: '#9ccc9c', manual: true };
+    renderChars(); renderMsgList(); changed();
+  };
+  $('btnAddPause').onclick = () => { state.messages.push({ type: 'pause', duration: 1 }); renderMsgList(); changed(); };
+  $('btnSaveJson').onclick = () => {
+    const data = { app: 'koten-reiwa', version: 1, title: state.title, series: state.series, room: state.room, chars: state.chars, origin: state.origin, design: state.design, opts: state.opts, messages: state.messages };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (state.title || 'daihon').slice(0, 30) + '.json'; a.click();
+  };
+  $('fileJson').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (j.app === 'koten-reiwa') {
+        const d = DEFAULT_STATE();
+        state = { ...state, title: j.title || '', series: j.series ?? state.series, room: j.room || '', chars: j.chars || {},
+          origin: { ...d.origin, ...j.origin }, design: { ...d.design, ...j.design }, opts: { ...d.opts, ...j.opts }, messages: (j.messages || []).map(normalizeItem) };
+      } else { state.messages = parseScript(JSON.stringify(j)); }
+      syncChars(); fillInputs(); renderMsgList(); renderChars(); changed();
+    } catch (err) { alert('読み込めませんでした：' + err.message); }
+    e.target.value = '';
+  };
+  $('bgFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const rec = await fileToRecord(f); const im = await loadImage(rec);
+    if (im) { images.bg = im; await idb.set('bg', rec); state.design.hasBg = true; fillInputs(); changed(); }
+  };
+  $('bgClear').onclick = async () => { delete images.bg; await idb.del('bg'); state.design.hasBg = false; fillInputs(); changed(); };
+  $('btnPlay').onclick = playPreview;
+  $('btnStop').onclick = () => { stopPreview(); };
+  $('seek').oninput = () => { stopPreview(); previewStill(); };
+  $('btnExport').onclick = doExport;
+  $('btnCancel').onclick = () => { cancelFlag = true; };
+  $('btnEnv').onclick = envCheck;
+  previewStill();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(previewStill);
+}
+
+async function envCheck() {
+  const out = $('envOut'); out.textContent = '調べています…';
+  const L = [];
+  const mark = (ok, s) => L.push(`${ok ? '○' : '×'} ${s}`);
+  L.push('ブラウザ：' + navigator.userAgent);
+  const v = await pickVideoConfig(); mark(!!v, 'H.264映像の高速書き出し（VideoEncoder）' + (v ? `：${v.codec}` : ''));
+  const a = await pickAudioConfig(); mark(!!a, 'AAC音声の高速書き出し（AudioEncoder）');
+  const r = pickRecorderMime(); mark(!!r && r.includes('mp4'), '録画方式でのMP4記録（MediaRecorder）' + (r ? `：${r}` : ''));
+  mark('OfflineAudioContext' in window, '効果音の合成（OfflineAudioContext）');
+  let share = false; try { share = !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(8)], 't.mp4', { type: 'video/mp4' })] })); } catch (e) {}
+  mark(share, '共有シートで保存（写真アプリ・CapCutへ）');
+  let idbOk = false; try { await idb.set('__t', 1); idbOk = (await idb.get('__t')) === 1; await idb.del('__t'); } catch (e) {}
+  mark(idbOk, '画像・効果音の端末内保存（IndexedDB）');
+  const c = document.createElement('canvas').getContext('2d'); c.font = font(40);
+  const jp = c.measureText('源氏物語').width; mark(jp > 100, `日本語フォントの描画（幅 ${jp.toFixed(0)}px）`);
+  L.push('');
+  if (v && a) L.push('→ この端末は「高速書き出し」でMP4を作れます。');
+  else if (r && r.includes('mp4')) L.push('→ この端末は「録画方式」でMP4を作れます（動画の長さと同じ時間がかかります）。');
+  else L.push('→ この端末ではMP4を作れない可能性があります。');
+  out.textContent = L.join('\n');
+}
+init();
+</script>
+</body>
+</html>
