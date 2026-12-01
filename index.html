@@ -94,7 +94,8 @@ progress{width:100%;height:14px}
 </div></details>
 
 <details id="d-chars"><summary>② 登場人物</summary><div class="body">
-  <p class="hint">台本を読み込むと自動で並びます。最初に登場した人物が右側（主人公側）になります。</p>
+  <p class="hint">台本を読み込むと自動で並びます。最初に登場した人物が右側（主人公側）になります。「＋ 人物を追加」を押すと、台本を書く前でも人物を増やせます。</p>
+  <div class="row"><button id="btnAddChar">＋ 人物を追加</button></div>
   <div id="charList"></div>
 </div></details>
 
@@ -196,7 +197,12 @@ const W = 1080, H = 1920, FPS = 30, SR = 48000;
 const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';
 const SE_LIST = [
   ['SE01','ポンッ','メッセージ受信'],['SE02','ピコン','メッセージ返信'],['SE03','ドンッ','衝撃'],
-  ['SE04','チーン','絶望・失敗'],['SE05','デデン','オチ'],['SE06','ズーン','気まずさ'],['SE07','キラリン','原作紹介']];
+  ['SE04','チーン','絶望・失敗'],['SE05','デデン','オチ'],['SE06','ズーン','気まずさ'],['SE07','キラリン','原作紹介'],
+  ['SE08','ピンポーン','呼び鈴・玄関'],['SE09','ブブー','不正解・ブザー'],['SE10','ジャーン','発表・決めポーズ'],
+  ['SE11','シュッ','風・すばやい移動'],['SE12','ドキドキ','緊張・ときめき'],['SE13','ワイワイ','盛り上がり・歓声'],
+  ['SE14','ポロロン','やさしい・回想'],
+  ['SE15','ガーン','大ショック'],['SE16','コール','電話の着信'],['SE17','カシャッ','写真を撮る'],
+  ['SE18','バタン','ドアが閉まる'],['SE19','テッテレー','ファンファーレ'],['SE20','スッ','既読・静か']];
 const HEADER_H = 250, SIDE = 40, GAP = 30;
 const $ = id => document.getElementById(id);
 
@@ -339,7 +345,8 @@ function syncChars() {
       state.chars[n] = { side: (idx === 0 && noRight) ? 'right' : 'left', bubble: bc, text: tc, showIcon: true, iconColor: ['#b9a3d6','#e8a0a0','#8fb8de','#9ccc9c','#e6c07b'][i % 5] };
     }
   });
-  for (const n of Object.keys(state.chars)) if (!names.includes(n)) delete state.chars[n];
+  // 「＋ 人物を追加」で作った人物は、まだ台本に出ていなくても消さない
+  for (const n of Object.keys(state.chars)) if (!names.includes(n) && !state.chars[n].manual) delete state.chars[n];
 }
 function sideOf(m) {
   if (m.side) return m.side;
@@ -601,7 +608,9 @@ function renderFrame(ctx, tl, t) {
 
 // ====== 効果音 ======
 async function makeSynthSE(id) {
-  const dur = { SE01: .25, SE02: .32, SE03: .8, SE04: 2.0, SE05: 1.0, SE06: 1.6, SE07: 1.1 }[id] || .5;
+  const dur = { SE01: .25, SE02: .32, SE03: .8, SE04: 2.0, SE05: 1.0, SE06: 1.6, SE07: 1.1,
+    SE08: .9, SE09: .7, SE10: 1.2, SE11: .6, SE12: 1.0, SE13: 1.4, SE14: 1.3,
+    SE15: 1.4, SE16: 1.8, SE17: .4, SE18: .6, SE19: 1.3, SE20: .2 }[id] || .5;
   const oc = new OfflineAudioContext(2, Math.ceil(dur * SR), SR);
   const out = oc.createGain(); out.gain.value = 0.9; out.connect(oc.destination);
   const tone = (type, f0, f1, t0, len, vol, lp) => {
@@ -620,14 +629,29 @@ async function makeSynthSE(id) {
     s.connect(f); f.connect(g); g.connect(out); s.start(t0);
   };
   switch (id) {
-    case 'SE01': tone('sine', 1150, 480, 0, 0.15, 0.6); break;
-    case 'SE02': tone('sine', 1320, 0, 0, 0.09, 0.42); tone('sine', 1975, 0, 0.09, 0.2, 0.42); break;
+    case 'SE01': tone('triangle', 1319, 0, 0, 0.16, 0.55); tone('sine', 2637, 0, 0, 0.08, 0.18);
+      tone('triangle', 1760, 0, 0.07, 0.22, 0.45); tone('sine', 3520, 0, 0.07, 0.1, 0.12); break;
+    case 'SE02': tone('triangle', 1568, 0, 0, 0.1, 0.4); tone('triangle', 2093, 0, 0.08, 0.18, 0.4); break;
     case 'SE03': tone('sine', 160, 38, 0, 0.7, 0.95); noise(0, 0.18, 0.7, 700); break;
     case 'SE04': [1, 2.76, 5.4, 8.9].forEach((k, i) => tone('sine', 1040 * k, 0, 0, 1.9 / (i + 1), 0.32 / (i + 1))); break;
     case 'SE05': tone('square', 196, 0, 0, 0.17, 0.22, 2500); tone('sine', 98, 0, 0, 0.17, 0.5);
       tone('square', 131, 0, 0.26, 0.7, 0.26, 2500); tone('sine', 65, 0, 0.26, 0.7, 0.6); break;
     case 'SE06': tone('sawtooth', 92, 46, 0, 1.5, 0.35, 400); tone('sine', 58, 40, 0, 1.5, 0.55); break;
     case 'SE07': [1568, 2093, 2637, 3136, 4186].forEach((f, i) => tone('sine', f, 0, i * 0.075, 0.55, 0.22)); break;
+    case 'SE08': tone('sine', 1046, 0, 0, 0.28, 0.5); tone('sine', 1319, 0, 0.3, 0.5, 0.5); break;
+    case 'SE09': tone('square', 220, 180, 0, 0.6, 0.28, 800); break;
+    case 'SE10': [523, 659, 784, 1047].forEach((f, i) => tone('sine', f, 0, i * 0.12, 0.5, 0.3)); break;
+    case 'SE11': noise(0, 0.5, 0.5, 3000); break;
+    case 'SE12': tone('sine', 90, 50, 0, 0.18, 0.9); tone('sine', 90, 50, 0.45, 0.18, 0.9); break;
+    case 'SE13': [784, 988, 1175, 1319, 1568].forEach((f, i) => tone('sine', f, 0, i * 0.09, 0.35, 0.25)); break;
+    case 'SE14': [1319, 1568, 2093].forEach((f, i) => tone('sine', f, 0, i * 0.18, 0.7, 0.22)); break;
+    case 'SE15': tone('sawtooth', 392, 370, 0, 1.2, 0.3, 1800); tone('sawtooth', 415, 392, 0, 1.2, 0.3, 1800);
+      tone('sine', 98, 49, 0, 1.3, 0.6); break;
+    case 'SE16': for (let r = 0; r < 2; r++) { tone('sine', 1046, 0, r * 0.9, 0.3, 0.4); tone('sine', 1319, 0, r * 0.9 + 0.32, 0.3, 0.4); } break;
+    case 'SE17': noise(0, 0.05, 0.7, 6000); noise(0.12, 0.08, 0.5, 4000); break;
+    case 'SE18': tone('sine', 140, 60, 0, 0.35, 0.9); noise(0, 0.2, 0.6, 900); break;
+    case 'SE19': [523, 523, 523, 659, 784].forEach((f, i) => tone('square', f, 0, i * 0.16, i === 4 ? 0.6 : 0.16, 0.2, 2500)); break;
+    case 'SE20': tone('sine', 2400, 1800, 0, 0.07, 0.18); break;
   }
   return await oc.startRendering();
 }
@@ -984,7 +1008,7 @@ function renderChars() {
     const div = document.createElement('div'); div.className = 'char';
     const img = images['icon:' + name];
     div.innerHTML = `<div class="row">
-      <span class="chip" style="${img ? `background-image:url(${img.src})` : `background:${c.iconColor}`}"></span>
+      <span class="chip" data-a="pickIcon" title="押すと写真を選べます" style="cursor:pointer;${img ? `background-image:url(${img.src})` : `background:${c.iconColor}`}"></span>
       <input type="text" value="${esc(name)}" data-k="name">
       <select data-k="side"><option value="left">左（相手）</option><option value="right">右（自分）</option></select></div>
       <div class="row" style="margin-top:8px">
@@ -992,8 +1016,8 @@ function renderChars() {
       文字<input type="color" value="${c.text}" data-k="text">
       アイコン色<input type="color" value="${c.iconColor}" data-k="iconColor">
       <label class="check" style="margin:0"><input type="checkbox" data-k="showIcon" ${c.showIcon ? 'checked' : ''}>アイコン表示</label></div>
-      <div class="row"><label class="btn small" style="margin:6px 0">アイコン画像<input type="file" accept="image/*" data-k="icon" hidden></label>
-      <button class="small" data-a="clearIcon">画像を外す</button></div>`;
+      <div class="row"><button type="button" class="small" data-a="pickIcon" style="margin:6px 0">アイコン画像を選ぶ</button><input type="file" accept="image/*" data-k="icon" style="display:none">
+      <button class="small" data-a="clearIcon">画像を外す</button><span class="hint">丸いアイコンを押しても選べます</span>${c.manual ? '<button class="small" data-a="delChar">人物を消す</button>' : ''}</div>`;
     div.querySelector('[data-k=side]').value = c.side;
     div.addEventListener('input', async e => {
       const k = e.target.dataset.k;
@@ -1011,12 +1035,19 @@ function renderChars() {
         renderChars(); renderMsgList(); changed();
       }
       if (k === 'icon' && e.target.files[0]) {
-        const rec = await fileToRecord(e.target.files[0]); const im = await loadImage(rec);
-        if (im) { images['icon:' + name] = im; await idb.set('icon:' + name, rec); }
+        try {
+          const rec = await fileToRecord(e.target.files[0]); let im = await loadImage(rec);
+          if (!im && window.createImageBitmap) { try { const bmp = await createImageBitmap(new Blob([rec.buf], { type: rec.type || 'image/png' })); const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); const url = cv.toDataURL('image/png'); im = new Image(); im.src = url; await new Promise(r => { im.onload = r; im.onerror = r; }); if (!im.naturalWidth) im = null; } catch (err) { im = null; } }
+          if (im) { images['icon:' + name] = im; await idb.set('icon:' + name, rec); }
+          else alert('この写真は読み込めませんでした。写真をスクリーンショットしてから、その画像で試してください。');
+        } catch (err) { alert('写真を選べませんでした。もう一度試してください。'); }
         renderChars(); changed();
       }
     });
+    div.querySelectorAll('[data-a=pickIcon]').forEach(b => b.onclick = () => { const inp = div.querySelector('[data-k=icon]'); if (inp) { inp.value = ''; inp.click(); } });
     div.querySelector('[data-a=clearIcon]').onclick = async () => { delete images['icon:' + name]; await idb.del('icon:' + name); renderChars(); changed(); };
+    const delBtn = div.querySelector('[data-a=delChar]');
+    if (delBtn) delBtn.onclick = async () => { delete state.chars[name]; delete images['icon:' + name]; await idb.del('icon:' + name); renderChars(); renderMsgList(); changed(); };
     box.appendChild(div);
   });
   if (!Object.keys(state.chars).length) box.innerHTML = '<p class="hint">台本を読み込むと登場人物がここに出ます。</p>';
@@ -1127,6 +1158,16 @@ async function init() {
     state.messages = parseScript(SAMPLE.script); syncChars(); fillInputs(); renderMsgList(); renderChars(); changed();
   };
   $('btnAddMsg').onclick = () => { const n = Object.keys(state.chars)[0] || '人物A'; state.messages.push({ type: 'msg', speaker: n, side: null, text: '', duration: null, sound: null }); syncChars(); renderMsgList(); renderChars(); changed(); };
+  $('btnAddChar').onclick = () => {
+    let n = 1; while (state.chars['人物' + n]) n++;
+    const name = '人物' + n;
+    const i = Object.keys(state.chars).length;
+    const [bc, tc] = PALETTE[i % PALETTE.length];
+    const hasRight = Object.values(state.chars).some(c => c.side === 'right');
+    state.chars[name] = { side: hasRight ? 'left' : 'right', bubble: bc, text: tc, showIcon: true,
+      iconColor: ['#b9a3d6', '#e8a0a0', '#8fb8de', '#9ccc9c', '#e6c07b'][i % 5], manual: true };
+    renderChars(); renderMsgList(); changed();
+  };
   $('btnAddPause').onclick = () => { state.messages.push({ type: 'pause', duration: 1 }); renderMsgList(); changed(); };
   $('btnSaveJson').onclick = () => {
     const data = { app: 'koten-reiwa', version: 1, title: state.title, series: state.series, room: state.room, chars: state.chars, origin: state.origin, design: state.design, opts: state.opts, messages: state.messages };
