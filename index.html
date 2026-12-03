@@ -202,7 +202,8 @@ const SE_LIST = [
   ['SE11','シュッ','風・すばやい移動'],['SE12','ドキドキ','緊張・ときめき'],['SE13','ワイワイ','盛り上がり・歓声'],
   ['SE14','ポロロン','やさしい・回想'],
   ['SE15','ガーン','大ショック'],['SE16','コール','電話の着信'],['SE17','カシャッ','写真を撮る'],
-  ['SE18','バタン','ドアが閉まる'],['SE19','テッテレー','ファンファーレ'],['SE20','スッ','既読・静か']];
+  ['SE18','バタン','ドアが閉まる'],['SE19','テッテレー','ファンファーレ'],['SE20','スッ','既読・静か'],
+  ['SE21','キンコンカンコーン','学校のベル']];
 const HEADER_H = 250, SIDE = 40, GAP = 30;
 const $ = id => document.getElementById(id);
 
@@ -610,7 +611,7 @@ function renderFrame(ctx, tl, t) {
 async function makeSynthSE(id) {
   const dur = { SE01: .25, SE02: .32, SE03: .8, SE04: 2.0, SE05: 1.0, SE06: 1.6, SE07: 1.1,
     SE08: .9, SE09: .7, SE10: 1.2, SE11: .6, SE12: 1.0, SE13: 1.4, SE14: 1.3,
-    SE15: 1.4, SE16: 1.8, SE17: .4, SE18: .6, SE19: 1.3, SE20: .2 }[id] || .5;
+    SE15: 1.4, SE16: 1.8, SE17: .4, SE18: .6, SE19: 1.3, SE20: .2, SE21: 5.5 }[id] || .5;
   const oc = new OfflineAudioContext(2, Math.ceil(dur * SR), SR);
   const out = oc.createGain(); out.gain.value = 0.9; out.connect(oc.destination);
   const tone = (type, f0, f1, t0, len, vol, lp) => {
@@ -652,6 +653,10 @@ async function makeSynthSE(id) {
     case 'SE18': tone('sine', 140, 60, 0, 0.35, 0.9); noise(0, 0.2, 0.6, 900); break;
     case 'SE19': [523, 523, 523, 659, 784].forEach((f, i) => tone('square', f, 0, i * 0.16, i === 4 ? 0.6 : 0.16, 0.2, 2500)); break;
     case 'SE20': tone('sine', 2400, 1800, 0, 0.07, 0.18); break;
+    case 'SE21': [659, 587, 523, 392, 392, 587, 659, 523].forEach((f, i) => {
+      const t0 = i * 0.55;
+      tone('sine', f, 0, t0, 1.8, 0.34); tone('sine', f * 2.76, 0, t0, 1.0, 0.11); tone('sine', f * 5.4, 0, t0, 0.5, 0.045);
+    }); break;
   }
   return await oc.startRendering();
 }
